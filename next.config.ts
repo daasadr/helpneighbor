@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   allowedDevOrigins: ["192.168.56.1"],
-  
 };
 
 export default nextConfig;

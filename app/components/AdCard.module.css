@@ -1,18 +1,76 @@
+.link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+}
+
+.link:focus-visible {
+  outline: 2px solid #8a6d3b;
+  outline-offset: 6px;
+}
+
+
 .card {
-    height: 100%;
-    padding: 1rem 1.25em;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: var(--color-surface);
+  position: relative;
+  height: 100%;
+  padding: 1.25rem 1.5rem 1.75em;
+  color: #3b3226;
+  rotate: var(--tilt);
+  transition: translate 0.2s ease;
+  /*paper*/
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.15  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(165deg, #faf4e4, #efe5ca);
+
+  clip-path: polygon(
+   0 0,
+   calc(var(--tear) - 7%) 0,
+        calc(var(--tear) - 5%) 6px,
+        calc(var(--tear) - 3%) 2px,
+        calc(var(--tear) - 1%) 11px,
+        calc(var(--tear) + 1%) 4px,
+        calc(var(--tear) + 3%) 9px,
+        calc(var(--tear) + 5%) 3px,
+        calc(var(--tear) + 7%) 0,
+        100% 0,
+        100% calc(100% - 28px),
+        calc(100% - 28px) 100%,
+        0 100%
+  );
+}
+
+.link:hover .card,
+.link:focus-visible .card {
+  translate: 0 -3px;
+}
+
+.card::after {
+    content:"";
+    position:absolute;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(325deg, transparent 50%, #cbbf9d 50%, #f4ecd6 100%);
+}
+
+.meta {
+    margin: 0 0 0.35rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a7a5a;
 }
 
 .title {
-    margin: 0 0 0.5em;
-    font-size: 1.125rem;
+  margin: 0 0 0.5em;
+  font-size: 1.125rem;
 }
 
 .description {
-    margin: 0;
-    color: var(--color-text-muted);
-    line-height: 1.5;
+  margin: 0;
+  color: #5c5140;
+  line-height: 1.5;
 }
