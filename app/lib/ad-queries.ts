@@ -32,20 +32,7 @@ export async function getAdById(id: string): Promise<AdDetail | null> {
     );
     return result.rows[0] ?? null;
 }
-
-export async function getById(id: string): Promise<AdRecord | null> {
-    if(!adIdSchema.safeParse(id).success) {
-        return null;
-    }
-
-   
-    
-    const result = await pool.query<AdRecord>(
-        "SELECT id, title, description, area, category, created_at AS \"createdAt\" FROM ads WHERE id = $1",
-        [id]
-    );
-    return result.rows[0] ?? null;
-}   
+ 
 
 export type CreateAdResult =
   | { ok: true; id: string }

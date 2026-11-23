@@ -1,15 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Kalam } from "next/font/google";
 import {  getAdById } from "../../lib/ad-queries";
 import styles from "./AdDetail.module.css";
+import { handwriting } from "@/app/fonts";
 
-const handwriting = Kalam({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
-  variable: "--font-hand",
-});
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-GB", {

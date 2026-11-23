@@ -1,4 +1,4 @@
-import { getAds, getById, createAd } from "../../lib/ad-queries";
+import { getAds,  createAd } from "../../lib/ad-queries";
 import { auth } from "../../../auth";
 
 export async function GET() {
