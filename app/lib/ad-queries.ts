@@ -6,6 +6,7 @@ import type {Ad} from "../types/ad";
 import { z } from "zod";
 
 export type AdRecord = Ad & { createdAt: Date };
+export type AdDetail = AdRecord & { authorName: string | null };
 
 
 export async function getAds(): Promise<AdRecord[]> {
@@ -15,12 +16,30 @@ export async function getAds(): Promise<AdRecord[]> {
     return result.rows;
 }
 
+export async function getAdById(id: string): Promise<AdDetail | null> {
+  if (!adIdSchema.safeParse(id).success) {
+    return null;
+  }
+
+   //a, u = short nicknames for tables ads and users
+    const result = await pool.query<AdDetail>(
+        `SELECT a.id, a.title, a.description, a.area, a.category, a.created_at AS "createdAt",
+        u.name AS "authorName"
+        FROM ads a
+        LEFT JOIN users u ON u.id = a.user_id
+        WHERE a.id = $1`,
+        [id]
+    );
+    return result.rows[0] ?? null;
+}
 
 export async function getById(id: string): Promise<AdRecord | null> {
     if(!adIdSchema.safeParse(id).success) {
         return null;
     }
 
+   
+    
     const result = await pool.query<AdRecord>(
         "SELECT id, title, description, area, category, created_at AS \"createdAt\" FROM ads WHERE id = $1",
         [id]
@@ -32,7 +51,7 @@ export type CreateAdResult =
   | { ok: true; id: string }
   | { ok: false; errors: Record<string, string[] | undefined> };
 
-export async function createAd(input: unknown): Promise<CreateAdResult> {
+export async function createAd(input: unknown, userId: string): Promise<CreateAdResult> {
   
   const parsed = adInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -44,10 +63,10 @@ export async function createAd(input: unknown): Promise<CreateAdResult> {
 
 
   const result = await pool.query<{ id: string }>(
-    `INSERT INTO ads (title, description, area, category)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO ads (title, description, area, category, user_id)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
-    [title, description, area, category],
+    [title, description, area, category, userId],
   );
   return { ok: true, id: result.rows[0].id };
 }

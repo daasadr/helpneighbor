@@ -1,4 +1,5 @@
 import { getAds, getById, createAd } from "../../lib/ad-queries";
+import { auth } from "../../../auth";
 
 export async function GET() {
     try {
@@ -11,7 +12,11 @@ export async function GET() {
 }    
 }
 export async function POST(request: Request) {
-  // 1) Přečíst tělo. Když to není platný JSON, request.json() vyhodí chybu.
+   const session = await auth.api.getSession({ headers: request.headers});
+   const userId = session?.user.id;
+   if (!userId) {
+    return Response.json({ error: "Please sign in to post an ad" }, { status: 401 });
+   }
   let body: unknown;
   try {
     body = await request.json();
@@ -21,7 +26,7 @@ export async function POST(request: Request) {
 
   try {
     // 2) createAd si data sama zvaliduje (zod) a uloží přes parametry $1–$4
-    const result = await createAd(body);
+    const result = await createAd(body, userId);
 
     if (!result.ok) {
       // 400 = chyba na straně toho, kdo posílá (špatná data z formuláře)

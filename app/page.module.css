@@ -5,8 +5,39 @@
   padding: 0 1rem 4rem;
 }
 
-.heading {
-  margin: 0 0 1.5rem;
+/* Nadpis vlevo, odkaz na formulář vpravo */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
 }
 
+.heading {
+  margin: 0;
+}
 
+.postLink {
+  font-weight: 600;
+  color: #6b5a3a;
+  text-decoration: underline;
+  text-decoration-color: rgba(107, 90, 58, 0.35);
+  text-underline-offset: 0.2em;
+}
+
+.postLink:hover {
+  color: #3b3226;
+  text-decoration-color: currentColor;
+}
+
+.postLink:focus-visible {
+  outline: 2px solid #8a6d3b;
+  outline-offset: 4px;
+}
+
+/* Text místo seznamu: načítání nebo prázdná tabulka */
+.empty {
+  color: #6b5a3a;
+}

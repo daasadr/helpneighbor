@@ -1,0 +1,99 @@
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Oblast a kategorie vedle sebe, na mobilu pod sebou */
+.row {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 560px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.label {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7a5a;
+}
+
+/* Pole bez rámečku – jen linka, jako na linkovaném papíře */
+.input {
+  width: 100%;
+  padding: 0.2rem 0.1rem;
+  border: 0;
+  border-bottom: 1.5px solid rgba(35, 58, 107, 0.35);
+  border-radius: 0;
+  background: transparent;
+  color: #233a6b; /* stejný „inkoust“ jako na detailu */
+  font-family: var(--font-hand), "Comic Sans MS", cursive;
+  font-size: 1.3rem;
+}
+
+.input:focus {
+  outline: none;
+  border-bottom-color: #233a6b;
+  background: rgba(255, 252, 240, 0.45);
+}
+
+/* Pole s chybou podtrhneme červeně */
+.input[aria-invalid="true"] {
+  border-bottom-color: #a33a2a;
+}
+
+/* Víc řádků: linky se kreslí přes celé pole a posouvají se s textem */
+.textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 2rem;
+  background-image: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(2rem - 1px),
+    rgba(35, 58, 107, 0.18) calc(2rem - 1px),
+    rgba(35, 58, 107, 0.18) 2rem
+  );
+  background-attachment: local;
+}
+
+.error {
+  margin: 0;
+  color: #a33a2a;
+  font-size: 0.9rem;
+}
+
+.submit {
+  justify-self: start;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 3px;
+  background: #6b5a3a;
+  color: #faf4e4;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #4a3e28;
+}
+
+.submit:hover {
+  background: #5a4b30;
+}
+
+.submit:focus-visible {
+  outline: 2px solid #233a6b;
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

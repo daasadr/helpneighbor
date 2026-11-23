@@ -1,0 +1,6 @@
+.signature {
+    margin: 2rem 0 0;
+    text-align: right;
+    font-family: var(--font-hand), "Comic Sans MS", cursive;
+    font-size: clamp(1.2rem, 2.6vw, 1.4rem);
+}
