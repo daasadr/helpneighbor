@@ -1,8 +1,8 @@
 import {Suspense} from "react";
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import { handwriting } from "../../fonts";
-import { getAdById } from "../../lib/ad-queries";
+import { Kalam } from "next/font/google";
+import { getById } from "../../lib/ad-queries";
 import styles from "./AdDetail.module.css";
 
 const handwriting = Kalam({
@@ -22,7 +22,7 @@ export function formatDate(date: Date) {
 
 async function AdSheet({params}: { params: Promise<{id: string}> }) {
   const {id} = await params;
-  const ad = await getAdById(id);
+  const ad = await getById(id);
   if (!ad) {
     notFound();
   }

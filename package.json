@@ -8,9 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "db:check": "tsx --env-file=.env.local scripts/check-db.ts"
-
   },
   "dependencies": {
+    "better-auth": "^1.7.27",
     "next": "16.4.0",
     "pg": "^8.23.1",
     "react": "19.3.0",
