@@ -27,6 +27,7 @@ export async function getAdById(id: string): Promise<AdDetail | null> {
    //a, u = short nicknames for tables ads and users
     const result = await pool.query<AdDetail>(
         `SELECT a.id, a.title, a.description, a.area, a.category, a.created_at AS "createdAt",
+        a.user_id AS "userId",
         u.name AS "authorName"
         FROM ads a
         LEFT JOIN users u ON u.id = a.user_id

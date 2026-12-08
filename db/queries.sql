@@ -44,7 +44,7 @@ SELECT id, name, email FROM users ORDER BY "createdAt";
 
 -- Backfill: přiřaď starému testovacímu inzerátu autora
 -- (id uživatele zkopíruj z dotazu výš, je v jednoduchých uvozovkách)
-UPDATE ads SET user_id = 'SEM-VLOZ-ID-UZIVATELE' WHERE id = 1 RETURNING id, title, user_id;
+UPDATE ads SET user_id = 'PASTE-YOUR-ID-HERE' WHERE id = 1 RETURNING id, title, user_id;
 
 -- Komu patří který inzerát (LEFT JOIN = i inzeráty bez autora)
 SELECT a.id, a.title, u.name AS owner

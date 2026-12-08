@@ -38,7 +38,7 @@ async function AdSheet({ params }: { params: Promise<{ id: string }> }) {
       )}
       {isOwner && (
         <Link href={`/ads/${id}/edit`} className={styles.edit}>
-          Edit this ad
+          ✎ Edit this ad
         </Link>
       )}
     </article>
