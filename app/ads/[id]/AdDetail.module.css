@@ -136,4 +136,31 @@
   white-space: pre-line; /* zachová odřádkování, které autor napíše */
 }
 
+/* Author's signature: bottom right, handwritten */
+.signature {
+  margin: 2rem 0 0;
+  text-align: right;
+  font-family: var(--font-hand), "Comic Sans MS", cursive;
+  font-size: clamp(1.2rem, 2.6vw, 1.4rem);
+}
+
+/* Edit link for the author: a pencil note on the paper */
+.edit {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-family: var(--font-hand), "Comic Sans MS", cursive;
+  font-size: 1.05rem;
+  color: #8a7a5a; /* pencil, same as .meta */
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+.edit:hover {
+  color: #233a6b; /* turns to ink on hover */
+}
+
+.edit:focus-visible {
+  outline: 2px solid #8a6d3b;
+  outline-offset: 4px;
+}
 
