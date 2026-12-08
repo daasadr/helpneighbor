@@ -76,14 +76,22 @@
   text-transform: uppercase;
   color: #8a7a5a;
 }
-
+/* Title and text handwritten in blue ballpoint ink, like on the detail page.
+   --font-hand comes from layout.tsx (handwriting.variable on <html>). */
 .title {
-  margin: 0 0 0.5em;
-  font-size: 1.125rem;
+  margin: 0 0 0.35em;
+  font-family: var(--font-hand), "Comic Sans MS", cursive;
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  color: #233a6b;
 }
 
 .description {
   margin: 0;
-  color: #5c5140;
-  line-height: 1.5;
+  font-family: var(--font-hand), "Comic Sans MS", cursive;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: #2f4677; /* a touch lighter ink than the title */
 }
+

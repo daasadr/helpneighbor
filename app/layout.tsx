@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Header from "./components/Header";
 import UserMenu from "./components/UserMenu";
 import "./globals.css";
+import { handwriting } from "./fonts";
 
 
 const geistSans = Geist({
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}` }
+      className={`${geistSans.variable} ${geistMono.variable} ${handwriting.variable}` }
     >
       <body>
         <UserMenu />
