@@ -16,6 +16,7 @@ async function UserMenuContent() {
             <span>
                 Signed in as {session.user.name || sessionStorage.user.email}
             </span>
+            <SignOutButton className={styles.button} />
         </>
     );
 }

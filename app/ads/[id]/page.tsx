@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {  getAdById } from "../../lib/ad-queries";
 import styles from "./AdDetail.module.css";
-import { handwriting } from "@/app/fonts";
+import { handwriting } from "../../../app/fonts";
+import { getCurrentSession } from "../../lib/session";
 
 
 function formatDate(date: Date) {
@@ -17,10 +18,11 @@ function formatDate(date: Date) {
 
 async function AdSheet({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ad = await getAdById(id);
+  const [ad, session] = await Promise.all([getAdById(id), getCurrentSession()]);
   if (!ad) {
     notFound();
   }
+  const isOwner = session !== null && session.user.id === ad.userId;
   return (
     <article className={styles.sheet}>
       <p className={styles.meta}>
@@ -33,6 +35,11 @@ async function AdSheet({ params }: { params: Promise<{ id: string }> }) {
       <p className={styles.description}>{ad.description}</p>
       {ad.authorName && (
         <p className={styles.signature}>- {ad.authorName}</p>
+      )}
+      {isOwner && (
+        <Link href={`/ads/${id}/edit`} className={styles.edit}>
+          Edit this ad
+        </Link>
       )}
     </article>
   );

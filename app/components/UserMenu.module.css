@@ -1,3 +1,4 @@
+/* Úzký pruh nad cedulí: vpravo „Sign in“ nebo jméno + „Sign out“ */
 .bar {
   display: flex;
   justify-content: flex-end;
@@ -9,7 +10,7 @@
   margin: 0 auto;
   padding: 0.5rem 1rem 0;
   font-size: 0.9rem;
-  color: #6b5a3a;
+  color: #3b3226; /* na nástěnce tmavší, aby byl čitelný */
 }
 
 /* Tlačítko vypadá jako odkaz */
@@ -21,17 +22,17 @@
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(107, 90, 58, 0.35);
+  text-decoration-color: rgba(59, 50, 38, 0.4);
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
 .button:hover {
-  color: #3b3226;
+  color: #1f1810;
   text-decoration-color: currentColor;
 }
 
 .button:focus-visible {
-  outline: 2px solid #8a6d3b;
+  outline: 2px solid #2b2419;
   outline-offset: 4px;
 }

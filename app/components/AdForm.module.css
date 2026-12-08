@@ -1,12 +1,35 @@
+/* ==========================================================
+   Formulář nového inzerátu – „vyplňuješ papírek propiskou“
+   Papír samotný (pozadí, stín, ohnutý roh) je z AdDetail.module.css.
+   Tady jsou jen pole, popisky a tlačítko-razítko.
+
+   Techniky, které tu najdeš:
+   1) CSS proměnné (--ink …) – barvy na jednom místě
+   2) Čára, která se „dopíše“ při kliknutí do pole (animace background-size)
+   3) Linkovaný papír s okrajovou linkou v textarea (víc vrstev pozadí)
+   4) Vlastní šipka u <select> (appearance: none + SVG v pozadí)
+   5) Tlačítko jako razítko (outline-offset, rotate, :active)
+   6) Animace jen pro ty, kdo nemají vypnuté pohyby (prefers-reduced-motion)
+   ========================================================== */
+
+/* ---------- 1) Barvy na jednom místě ----------
+   Proměnné definované na .form platí pro všechno uvnitř formuláře. */
 .form {
+  --ink: #233a6b; /* modrá propiska – stejná jako text na detailu */
+  --ink-soft: rgba(35, 58, 107, 0.3); /* nevyplněná čára */
+  --pencil: #8a7a5a; /* popisky, jako tužkou */
+  --stamp: #9b3426; /* červené razítko */
+  --error: #a33a2a; /* opravy „červenou propiskou“ */
+  --marker: rgba(255, 226, 120, 0.45); /* zvýrazňovač */
+
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 /* Oblast a kategorie vedle sebe, na mobilu pod sebou */
 .row {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 @media (min-width: 560px) {
@@ -17,83 +40,234 @@
 
 .field {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
+/* ---------- Popisky: malé, prostrkané, jako předtištěné na formuláři ---------- */
 .label {
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #8a7a5a;
+  color: var(--pencil);
 }
 
-/* Pole bez rámečku – jen linka, jako na linkovaném papíře */
+/* ---------- 2) Pole: tečkovaná čára „sem napiš“ ----------
+   Plná čára inkoustu je obrázek v pozadí (linear-gradient o výšce 2px).
+   Normálně má šířku 0 %, při kliknutí do pole 100 % → čára se „dopíše“
+   zleva doprava. Tečkovaná čára pod ní je obyčejný border-bottom. */
 .input {
   width: 100%;
-  padding: 0.2rem 0.1rem;
+  padding: 0.25rem 0.15rem 0.3rem;
   border: 0;
-  border-bottom: 1.5px solid rgba(35, 58, 107, 0.35);
+  border-bottom: 2px dotted var(--ink-soft);
   border-radius: 0;
-  background: transparent;
-  color: #233a6b; /* stejný „inkoust“ jako na detailu */
+  color: var(--ink);
   font-family: var(--font-hand), "Comic Sans MS", cursive;
-  font-size: 1.3rem;
+  font-size: 1.35rem; /* nad 16 px – iPhone pak při psaní nezoomuje */
+  line-height: 1.4;
+  --line: var(--ink); /* barva čáry, která se dopíše */
+  background: linear-gradient(var(--line), var(--line)) no-repeat left bottom /
+    0% 2px;
+  transition:
+    background-size 0.35s ease,
+    box-shadow 0.2s ease;
 }
 
+/* Kliknutí do pole: čára se dopíše a pole jemně podbarví zvýrazňovač.
+   box-shadow „inset“ kreslí dovnitř – tady jen spodní část pole. */
 .input:focus {
-  outline: none;
-  border-bottom-color: #233a6b;
-  background: rgba(255, 252, 240, 0.45);
+  outline: none; /* náhrada: čára + zvýrazňovač, takže fokus je dobře vidět */
+  background-size: 100% 2px;
+  box-shadow: inset 0 -0.55em 0 var(--marker);
 }
 
-/* Pole s chybou podtrhneme červeně */
+/* Pole s chybou: červená čára místo modré (text zůstává modrý) */
 .input[aria-invalid="true"] {
-  border-bottom-color: #a33a2a;
+  border-bottom-color: var(--error);
+  --line: var(--error);
 }
 
-/* Víc řádků: linky se kreslí přes celé pole a posouvají se s textem */
+/* ---------- 3) Popis: linkovaný papír s okrajovou linkou ----------
+   Dvě vrstvy pozadí (první je navrchu):
+     a) svislá červená linka vlevo, jako v sešitě
+     b) vodorovné linky každé 2rem (stejně jako line-height → text sedí na lince)
+   background-attachment: local = linky se posouvají spolu s textem. */
 .textarea {
-  min-height: 8rem;
+  --rule: rgba(35, 58, 107, 0.16);
+
+  min-height: 8.5rem;
   resize: vertical;
+  padding: 0 0.5rem 0 1.25rem;
+  border-bottom: 0;
   line-height: 2rem;
-  background-image: repeating-linear-gradient(
-    transparent 0,
-    transparent calc(2rem - 1px),
-    rgba(35, 58, 107, 0.18) calc(2rem - 1px),
-    rgba(35, 58, 107, 0.18) 2rem
-  );
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0.6rem,
+      rgba(163, 58, 42, 0.35) 0.6rem,
+      rgba(163, 58, 42, 0.35) calc(0.6rem + 1px),
+      transparent calc(0.6rem + 1px)
+    ),
+    repeating-linear-gradient(
+      transparent 0,
+      transparent calc(2rem - 1px),
+      var(--rule) calc(2rem - 1px),
+      var(--rule) 2rem
+    );
   background-attachment: local;
 }
 
-.error {
-  margin: 0;
-  color: #a33a2a;
-  font-size: 0.9rem;
+/* U popisu zvýrazňovač nedává smysl (je vysoký) – při fokusu jen ztmavnou linky.
+   Pravidlo musí opakovat celé pozadí, jinak by ho přebilo .input:focus. */
+.textarea:focus {
+  --rule: rgba(35, 58, 107, 0.4);
+  box-shadow: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0.6rem,
+      rgba(163, 58, 42, 0.55) 0.6rem,
+      rgba(163, 58, 42, 0.55) calc(0.6rem + 1px),
+      transparent calc(0.6rem + 1px)
+    ),
+    repeating-linear-gradient(
+      transparent 0,
+      transparent calc(2rem - 1px),
+      var(--rule) calc(2rem - 1px),
+      var(--rule) 2rem
+    );
+  background-attachment: local;
 }
 
+.textarea[aria-invalid="true"] {
+  --rule: rgba(163, 58, 42, 0.35);
+}
+
+/* ---------- 4) Výběr kategorie: vlastní šipka ----------
+   appearance: none vypne vzhled prohlížeče (i jeho šipku).
+   Šipku pak kreslíme sami jako malé SVG v pozadí – PŘED čárou inkoustu,
+   proto má pozadí dvě vrstvy a background-size dvě hodnoty. */
+select.input {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 1.75rem;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><path d='M3 6c2 1.5 3.5 3 5 4.5C9.5 9 11 7.5 13 6' fill='none' stroke='%23233a6b' stroke-width='1.8' stroke-linecap='round'/></svg>"),
+    linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat, no-repeat;
+  background-position:
+    right 0.25rem center,
+    left bottom;
+  background-size:
+    1rem,
+    0% 2px;
+}
+
+select.input:focus {
+  background-size:
+    1rem,
+    100% 2px;
+}
+
+/* Nevybraná možnost („Choose…“) vypadá jako nápověda, ne jako odpověď */
+select.input:has(option[value=""]:checked) {
+  color: var(--pencil);
+}
+
+/* ---------- Chybová hláška: „opraveno červenou propiskou“ ---------- */
+.error {
+  margin: 0.15rem 0 0;
+  color: var(--error);
+  font-size: 0.9rem;
+  text-decoration: underline wavy rgba(163, 58, 42, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- 5) Tlačítko jako razítko ----------
+   Dvojitý rámeček = border (vnitřní) + outline odsazený o 3px (vnější).
+   Razítko je trochu nakřivo a mix-blend-mode: multiply ho „vpije“
+   do papíru, takže prosvítá zrno pod ním. */
 .submit {
   justify-self: start;
-  padding: 0.7rem 1.4rem;
-  border: 0;
-  border-radius: 3px;
-  background: #6b5a3a;
-  color: #faf4e4;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 2px 0 #4a3e28;
-}
-
-.submit:hover {
-  background: #5a4b30;
-}
-
-.submit:focus-visible {
-  outline: 2px solid #233a6b;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.4rem 0.6rem;
+  border: 2px solid var(--stamp);
+  border-radius: 4px;
+  outline: 1px solid var(--stamp);
   outline-offset: 3px;
+  background: transparent;
+  color: var(--stamp);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  rotate: -2deg;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  cursor: pointer;
+  transition:
+    rotate 0.2s ease,
+    scale 0.1s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
+/* Najetí myší: razítko se narovná a trochu „nasaje inkoust“ */
+.submit:hover {
+  rotate: 0deg;
+  opacity: 1;
+  background-color: rgba(155, 52, 38, 0.07);
+}
+
+/* Kliknutí: razítko se přitiskne */
+.submit:active {
+  scale: 0.96;
+}
+
+/* Ovládání klávesnicí: výrazný modrý rámeček místo vnějšího červeného */
+.submit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+
+/* Během odesílání */
 .submit:disabled {
-  opacity: 0.6;
+  opacity: 0.45;
+  rotate: -2deg;
   cursor: wait;
+}
+
+/* ---------- 6) Pohyb jen pro ty, kdo ho nemají vypnutý ----------
+   Někomu animace vadí (závrať, migréna) a v systému si je vypne.
+   Chybová hláška se při objevení krátce „zavrtí“ – jen u těch, kdo pohyby nevypnuli. */
+@media (prefers-reduced-motion: no-preference) {
+  .error {
+    animation: nudge 0.35s ease-out;
+  }
+}
+
+@keyframes nudge {
+  0% {
+    translate: -4px 0;
+  }
+  35% {
+    translate: 4px 0;
+  }
+  70% {
+    translate: -2px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* Kdo má pohyby vypnuté, nedostane ani plynulé přechody */
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .submit {
+    transition: none;
+  }
 }

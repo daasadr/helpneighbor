@@ -1,13 +1,16 @@
 "use client";
 // ↑ Formulář reaguje na klikání a psaní (useState, onSubmit) → musí běžet
-//   v prohlížeči. Databázi odsud volat nejde – posíláme data na /api/ads.
+//   v prohlížeči. Proto „use client“. Databázi odsud volat nejde – posíláme
+//   data na náš server přes fetch na /api/ads.
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AD_CATEGORIES } from "../types/ad";
+// „import type“ = jen typ, žádný kód. zod se tím do prohlížeče nedostane.
+import type { AdInput } from "../lib/validation";
 import styles from "./AdForm.module.css";
 
-// Tvar chyb, které vrací POST /api/ads při stavu 400
+// Tvar chyb, které vrací POST /api/ads i PUT /api/ads/[id] při stavu 400
 type FieldErrors = Partial<
   Record<"title" | "description" | "area" | "category", string[]>
 >;
@@ -22,7 +25,18 @@ function FieldError({ id, messages }: { id: string; messages?: string[] }) {
   );
 }
 
-export default function AdForm() {
+type AdFormProps = {
+  // Úprava: id inzerátu a jeho současné hodnoty.
+  // Bez nich je to formulář pro nový inzerát.
+  adId?: string;
+  initialValues?: AdInput;
+};
+
+export default function AdForm({ adId, initialValues }: AdFormProps) {
+  const isEdit = adId !== undefined;
+  const labels = isEdit
+    ? { idle: "Save changes", sending: "Saving…" }
+    : { idle: "Pin it to the board", sending: "Pinning…" };
   const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -40,15 +54,17 @@ export default function AdForm() {
     const data = Object.fromEntries(new FormData(event.currentTarget));
 
     try {
-      const response = await fetch("/api/ads", {
-        method: "POST",
+      // Nový inzerát: POST /api/ads. Úprava: PUT /api/ads/7.
+      const response = await fetch(isEdit ? `/api/ads/${adId}` : "/api/ads", {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
       const result = await response.json();
 
-      if (response.status === 201) {
-        // Uloženo → rovnou na detail nového inzerátu
+      // response.ok = stav 200–299 (201 u nového, 200 u úpravy)
+      if (response.ok) {
+        // Uloženo → rovnou na detail inzerátu
         router.push(`/ads/${result.id}`);
         return;
       }
@@ -74,6 +90,7 @@ export default function AdForm() {
         <input
           id="title"
           name="title"
+          defaultValue={initialValues?.title}
           className={styles.input}
           aria-invalid={Boolean(errors.title)}
           aria-describedby="title-error"
@@ -89,6 +106,7 @@ export default function AdForm() {
           id="description"
           name="description"
           rows={4}
+          defaultValue={initialValues?.description}
           className={`${styles.input} ${styles.textarea}`}
           aria-invalid={Boolean(errors.description)}
           aria-describedby="description-error"
@@ -104,6 +122,7 @@ export default function AdForm() {
           <input
             id="area"
             name="area"
+            defaultValue={initialValues?.area}
             className={styles.input}
             aria-invalid={Boolean(errors.area)}
             aria-describedby="area-error"
@@ -119,7 +138,7 @@ export default function AdForm() {
           <select
             id="category"
             name="category"
-            defaultValue=""
+            defaultValue={initialValues?.category ?? ""}
             className={styles.input}
             aria-invalid={Boolean(errors.category)}
             aria-describedby="category-error"
@@ -144,7 +163,7 @@ export default function AdForm() {
       )}
 
       <button type="submit" className={styles.submit} disabled={sending}>
-        {sending ? "Pinning…" : "Pin it to the board"}
+        {sending ? labels.sending : labels.idle}
       </button>
     </form>
   );

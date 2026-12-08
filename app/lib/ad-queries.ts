@@ -6,7 +6,10 @@ import type {Ad} from "../types/ad";
 import { z } from "zod";
 
 export type AdRecord = Ad & { createdAt: Date };
-export type AdDetail = AdRecord & { authorName: string | null };
+export type AdDetail = AdRecord & { 
+  authorName: string | null;
+  userId: string;
+};
 
 
 export async function getAds(): Promise<AdRecord[]> {
@@ -57,3 +60,40 @@ export async function createAd(input: unknown, userId: string): Promise<CreateAd
   );
   return { ok: true, id: result.rows[0].id };
 }
+
+export type UpdateAdResult = 
+ | { ok: true; id: string }
+ | { ok: false; reason: "invalid"; errors: Record<string, string[] | undefined> }
+ | { ok: false; reason: "not-found" };
+
+ export async function updateAd(
+  id: string,
+  input: unknown,
+  userId: string
+): Promise<UpdateAdResult> {
+  if (!adIdSchema.safeParse(id).success) {
+    return { ok: false, reason: "not-found" };
+  }
+
+  const parsed = adInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, reason: "invalid", errors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const { title, description, area, category } = parsed.data;
+
+  const result = await pool.query<{ id: string }>(
+    `UPDATE ads
+     SET title = $1, description = $2, area = $3, category = $4
+     WHERE id = $5 AND user_id = $6
+     RETURNING id`,
+    [title, description, area, category, id, userId]
+  );
+
+  if (result.rows.length === 0) {
+    return { ok: false, reason: "not-found" };
+  }
+
+  return { ok: true, id: result.rows[0].id };
+}
+  
+  

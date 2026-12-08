@@ -19,25 +19,27 @@
   margin: 0;
 }
 
+/* Barvy textu přímo na nástěnce jsou tmavší než dřív na bílém pozadí,
+   aby byly čitelné (kontrast aspoň 4,5 : 1) */
 .postLink {
   font-weight: 600;
-  color: #6b5a3a;
+  color: #3b3226;
   text-decoration: underline;
-  text-decoration-color: rgba(107, 90, 58, 0.35);
+  text-decoration-color: rgba(59, 50, 38, 0.4);
   text-underline-offset: 0.2em;
 }
 
 .postLink:hover {
-  color: #3b3226;
+  color: #1f1810;
   text-decoration-color: currentColor;
 }
 
 .postLink:focus-visible {
-  outline: 2px solid #8a6d3b;
+  outline: 2px solid #2b2419;
   outline-offset: 4px;
 }
 
 /* Text místo seznamu: načítání nebo prázdná tabulka */
 .empty {
-  color: #6b5a3a;
+  color: #3b3226;
 }
